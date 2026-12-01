@@ -18,7 +18,9 @@ const { youtubePlayerReq } = await import(youtubePlayerReqLocation);
 
 import type { Config } from "./config.ts";
 
-const kv = await Deno.openKv();
+// In-memory: the container runs with a read-only filesystem, and newer Deno
+// versions give compiled binaries an on-disk default KV path.
+const kv = await Deno.openKv(":memory:");
 const PLAYER_CACHE_TTL_MS = 60 * 60 * 1000;
 
 export const youtubePlayerParsing = async ({

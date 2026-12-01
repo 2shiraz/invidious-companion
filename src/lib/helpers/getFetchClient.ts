@@ -17,9 +17,7 @@ const clientCache = new Map<string, Deno.HttpClient>();
 function getOrCreateClient(
     proxyAddress?: string,
     ipv6Block?: string,
-): Deno.HttpClient | undefined {
-    if (!proxyAddress && !ipv6Block) return undefined;
-
+): Deno.HttpClient {
     // Create a cache key from config
     const cacheKey = `${proxyAddress}|${ipv6Block}`;
     
@@ -27,7 +25,13 @@ function getOrCreateClient(
         return clientCache.get(cacheKey)!;
     }
 
-    const clientOptions: Deno.CreateHttpClientOptions = {};
+    // YouTube responses can carry >16KB of headers (e.g. the large
+    // `connection-allowlist-report-only` header). hyper's default HTTP/2
+    // max header list size is 16KB, and exceeding it resets the stream with
+    // "stream error detected: unspecific protocol error detected".
+    const clientOptions: Deno.CreateHttpClientOptions = {
+        http2MaxHeaderListSize: 256 * 1024,
+    };
     
     if (proxyAddress) {
         clientOptions.proxy = { url: proxyAddress };
