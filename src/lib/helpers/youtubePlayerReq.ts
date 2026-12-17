@@ -481,9 +481,11 @@ export const youtubePlayerReq = async (
     innertubeClient: Innertube,
     videoId: string,
     config: Config,
-    tokenMinter: TokenMinter,
+    tokenMinter: TokenMinter | undefined,
 ): Promise<ApiResponse> => {
-    //const contentPoToken = await tokenMinter(videoId);
+    // tokenMinter is undefined when PO tokens are disabled (OAuth or
+    // po_token_enabled = false); send the request without a token then.
+    const contentPoToken = tokenMinter ? await tokenMinter(videoId) : undefined;
     const safeProxySessionId = videoId.replaceAll("_", "-");
     const fetchImpl = getFetchClient(config, {
         proxySessionId: safeProxySessionId,
@@ -492,7 +494,7 @@ export const youtubePlayerReq = async (
     const res = await getBasicInfo(
         innertubeClient,
         videoId,
-        'contentPoToken',
+        contentPoToken,
         fetchImpl,
     );
 
