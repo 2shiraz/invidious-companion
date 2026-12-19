@@ -259,8 +259,11 @@ async function prepareOnesieRequest(
     delete clonedInnerTubeContext.client.configInfo;
 
     const params = {
-        //adPlaybackContext: { pyv: true },
         playbackContext: {
+            // Here (directly in playbackContext) this passes the bot check, but
+            // YouTube then returns limited-tier URLs (ctier=L) that only serve
+            // the first ~1 MB of each stream.
+            adPlaybackContext: { pyv: true },
             contentPlaybackContext: {
                 vis: 0,
                 splay: false,
